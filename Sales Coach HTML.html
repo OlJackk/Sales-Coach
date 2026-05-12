@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sales Coach">
+<title>Sales Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a0a;
+  --white: #f5f2ee;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: rgba(201,168,76,0.15);
+  --surface: #141414;
+  --surface2: #1e1e1e;
+  --border: rgba(201,168,76,0.2);
+  --text: #f5f2ee;
+  --text-dim: rgba(245,242,238,0.5);
+  --text-muted: rgba(245,242,238,0.3);
+  --success: #4caf7d;
+  --danger: #e05a5a;
+  --r: 12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow:hidden}
+body{
+  background:var(--black);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;
+  height:100%;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;font-weight:700}
+
+/* ── SHELL ── */
+#app{display:flex;flex-direction:column;height:100%;overflow:hidden}
+
+/* ── TOP BAR ── */
+#topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;
+  border-bottom:0.5px solid var(--border);
+  flex-shrink:0;
+}
+#topbar-left{display:flex;align-items:center;gap:10px}
+#logo{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--gold);letter-spacing:-.3px}
+#day-badge{
+  font-size:11px;font-weight:600;
+  background:var(--gold-dim);color:var(--gold);
+  padding:3px 10px;border-radius:99px;
+  letter-spacing:.04em;
+}
+#streak-pill{
+  display:flex;align-items:center;gap:5px;
+  font-size:13px;font-weight:500;color:var(--gold);
+}
+#streak-count{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}
+
+/* ── NAV TABS ── */
+#tabs{
+  display:flex;
+  border-bottom:0.5px solid var(--border);
+  flex-shrink:0;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+#tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:1;min-width:70px;
+  padding:12px 6px 10px;
+  text-align:center;
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-muted);
+  cursor:pointer;border:none;background:none;
+  border-bottom:2px solid transparent;
+  transition:color .2s,border-color .2s;
+  white-space:nowrap;
+}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── SCROLL AREA ── */
+#pages{flex:1;overflow:hidden;position:relative}
+.page{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  padding:20px 20px 100px;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+  -webkit-overflow-scrolling:touch;
+}
+.page.active{opacity:1;pointer-events:all}
+
+/* ── SECTION LABEL ── */
+.section-label{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+
+/* ── CARDS ── */
+.card{
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:var(--r);
+  padding:16px;
+  margin-bottom:14px;
+}
+.card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px}
+.card-sub{font-size:13px;color:var(--text-dim);line-height:1.5}
+
+/* ── TODAY PAGE ── */
+#technique-card{
+  background:linear-gradient(135deg,#1a1500,#0f0f0f);
+  border-color:var(--gold);
+  position:relative;overflow:hidden;
+}
+#technique-card::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:120px;height:120px;
+  background:radial-gradient(circle,rgba(201,168,76,.15),transparent 70%);
+  pointer-events:none;
+}
+#technique-name{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  color:var(--gold-light);line-height:1.2;margin-bottom:8px;
+}
+#technique-desc{font-size:14px;color:var(--text-dim);line-height:1.6;margin-bottom:14px}
+#technique-source{font-size:11px;color:var(--text-muted);font-style:italic}
+
+/* ── CHECKLIST ── */
+.check-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 0;
+  border-bottom:0.5px solid rgba(255,255,255,.06);
+  cursor:pointer;
+}
+.check-item:last-child{border-bottom:none}
+.check-box{
+  width:22px;height:22px;flex-shrink:0;
+  border:1.5px solid var(--border);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;margin-top:1px;
+}
+.check-item.done .check-box{
+  background:var(--gold);border-color:var(--gold);
+}
+.check-item.done .check-box::after{
+  content:'✓';font-size:13px;color:var(--black);font-weight:700;
+}
+.check-item.done .check-text{color:var(--text-muted);text-decoration:line-through}
+.check-text{font-size:14px;line-height:1.5;flex:1}
+.check-time{font-size:11px;color:var(--gold);font-weight:600;margin-top:2px}
+
+/* ── PROGRESS BAR ── */
+.progress-wrap{margin-bottom:20px}
+.progress-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-label span{font-size:13px;color:var(--text-dim)}
+.progress-label strong{font-family:'Syne',sans-serif;font-size:13px;color:var(--gold)}
+.progress-bar{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:99px;transition:width .4s ease}
+
+/* ── BIG BUTTON ── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:16px;
+  font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;
+  border:none;border-radius:var(--r);cursor:pointer;
+  transition:opacity .2s,transform .1s;
+  margin-bottom:10px;
+}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn-gold{background:var(--gold);color:var(--black)}
+.btn-outline{background:transparent;color:var(--gold);border:1.5px solid var(--border)}
+.btn-danger{background:rgba(224,90,90,.15);color:var(--danger);border:1.5px solid rgba(224,90,90,.3)}
+.btn-sm{padding:10px 16px;font-size:12px;width:auto;margin-bottom:0}
+
+/* ── VOICE NOTE ── */
+#voicenote-card{text-align:center;padding:24px 16px}
+#voicenote-prompt{
+  font-size:14px;color:var(--text-dim);line-height:1.6;
+  margin-bottom:20px;
+  background:var(--surface2);border-radius:8px;padding:12px 14px;
+  font-style:italic;
+}
+#mic-btn{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--gold-dim);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 14px;cursor:pointer;
+  transition:all .2s;font-size:26px;
+}
+#mic-btn.recording{
+  background:rgba(224,90,90,.2);border-color:var(--danger);
+  animation:pulse 1s infinite;
+}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#mic-status{font-size:12px;color:var(--text-muted);margin-bottom:12px}
+#voice-entries{margin-top:16px;text-align:left}
+.voice-entry{
+  background:var(--surface2);border-radius:8px;
+  padding:12px 14px;margin-bottom:8px;
+}
+.voice-entry-date{font-size:10px;color:var(--text-muted);margin-bottom:4px}
+.voice-entry-text{font-size:13px;line-height:1.5;color:var(--text-dim)}
+
+/* ── ROLEPLAY PAGE ── */
+#roleplay-setup{padding:4px 0 16px}
+#scenario-select{
+  width:100%;padding:12px 14px;
+  background:var(--surface2);border:0.5px solid var(--border);
+  border-radius:var(--r);color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  margin-bottom:12px;-webkit-appearance:none;
+}
+#chat-wrap{
+  background:var(--surface);
+  border:0.5px solid var(--border);
+  border-radius:var(--r);
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  min-height:340px;max-height:55vh;
+}
+#chat-msgs{
+  flex:1;overflow-y:auto;padding:16px;
+  display:flex;flex-direction:column;gap:10px;
+  -webkit-overflow-scrolling:touch;
+}
+.msg{max-width:82%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5}
+.msg.prospect{
+  background:var(--surface2);color:var(--text-dim);
+  border-bottom-left-radius:4px;align-self:flex-start;
+}
+.msg.you{
+  background:var(--gold-dim);color:var(--text);
+  border:0.5px solid var(--border);
+  border-bottom-right-radius:4px;align-self:flex-end;
+}
+.msg.coach{
+  background:rgba(76,175,125,.08);
+  border:0.5px solid rgba(76,175,125,.2);
+  color:rgba(245,242,238,.7);
+  border-radius:8px;align-self:stretch;
+  font-size:12px;font-style:italic;
+}
+.msg-label{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;opacity:.6}
+#chat-footer{
+  padding:10px 12px;
+  border-top:0.5px solid var(--border);
+  display:flex;gap:8px;align-items:flex-end;
+}
+#chat-input{
+  flex:1;
+  background:var(--surface2);border:0.5px solid var(--border);
+  border-radius:10px;padding:10px 12px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;
+  resize:none;min-height:40px;max-height:100px;
+  line-height:1.4;
+}
+#chat-input::placeholder{color:var(--text-muted)}
+#send-btn{
+  width:40px;height:40px;flex-shrink:0;
+  background:var(--gold);border:none;border-radius:10px;
+  font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .2s;
+}
+#send-btn:disabled{opacity:.4;cursor:default}
+#api-notice{
+  font-size:12px;color:var(--text-muted);text-align:center;
+  padding:10px;line-height:1.5;
+}
+#api-notice a{color:var(--gold)}
+
+/* ── DEBRIEF PAGE ── */
+.debrief-q{margin-bottom:20px}
+.debrief-q label{
+  display:block;font-size:13px;font-weight:500;
+  color:var(--text-dim);margin-bottom:8px;
+}
+.debrief-q textarea{
+  width:100%;background:var(--surface2);
+  border:0.5px solid var(--border);border-radius:var(--r);
+  padding:12px 14px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:14px;
+  line-height:1.5;resize:none;min-height:72px;
+}
+.debrief-q textarea:focus{outline:none;border-color:var(--gold)}
+.star-row{display:flex;gap:6px;margin-top:6px}
+.star{font-size:26px;cursor:pointer;opacity:.3;transition:opacity .15s,transform .15s}
+.star.lit{opacity:1;transform:scale(1.1)}
+.debrief-entry{
+  background:var(--surface2);border-radius:var(--r);
+  padding:14px;margin-bottom:10px;
+}
+.debrief-entry-date{font-size:10px;color:var(--text-muted);margin-bottom:8px}
+.debrief-entry-row{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:6px}
+.debrief-entry-row strong{color:var(--text);font-weight:500}
+
+/* ── ROADMAP PAGE ── */
+.phase-card{
+  border-left:3px solid var(--gold);
+  padding-left:14px;margin-bottom:20px;
+}
+.phase-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.phase-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px}
+.phase-body{font-size:13px;color:var(--text-dim);line-height:1.6}
+.phase-card.active-phase{border-color:var(--gold-light);background:var(--gold-dim);padding:14px;border-radius:var(--r)}
+.milestone{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 0;border-bottom:0.5px solid rgba(255,255,255,.06);
+}
+.milestone:last-child{border-bottom:none}
+.m-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;
+  border:2px solid var(--gold);margin-top:4px;
+}
+.m-dot.done-dot{background:var(--gold)}
+.m-text{font-size:13px;color:var(--text-dim);line-height:1.5}
+
+/* ── CIRCUIT BREAKER OVERLAY ── */
+#circuit-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.92);
+  z-index:999;display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;
+}
+#circuit-overlay.open{display:flex}
+#circuit-icon{font-size:48px;margin-bottom:16px}
+#circuit-q{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  color:var(--gold-light);line-height:1.3;margin-bottom:12px;
+}
+#circuit-body{font-size:15px;color:var(--text-dim);line-height:1.6;max-width:340px;margin-bottom:28px}
+#circuit-close{
+  background:var(--gold);color:var(--black);
+  font-family:'Syne',sans-serif;font-weight:700;font-size:14px;
+  padding:14px 32px;border:none;border-radius:var(--r);cursor:pointer;
+}
+
+/* ── WEEK GRID ── */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
+.week-day{
+  aspect-ratio:1;border-radius:8px;
+  background:var(--surface2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;
+}
+.week-day.has-session{background:var(--gold-dim);border:0.5px solid var(--gold)}
+.week-day.today-day{border:1.5px solid var(--gold)}
+.wd-label{font-size:9px;color:var(--text-muted);font-weight:600;text-transform:uppercase}
+.wd-dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+
+/* ── STAT PILLS ── */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px}
+.stat-pill{
+  background:var(--surface);border:0.5px solid var(--border);
+  border-radius:var(--r);padding:12px 10px;text-align:center;
+}
+.stat-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--gold)}
+.stat-lbl{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+/* ── UTILITY ── */
+.spacer{height:12px}
+.gold{color:var(--gold)}
+.dimmed{color:var(--text-dim)}
+.small{font-size:12px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div id="topbar-left">
+      <div id="logo">CLOSER</div>
+      <div id="day-badge">Day <span id="day-num">1</span></div>
+    </div>
+    <div id="streak-pill">
+      🔥 <span id="streak-count">0</span> day streak
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs">
+    <button class="tab active" data-page="today">Today</button>
+    <button class="tab" data-page="roleplay">Roleplay</button>
+    <button class="tab" data-page="debrief">Debrief</button>
+    <button class="tab" data-page="roadmap">Roadmap</button>
+    <button class="tab" data-page="week">Progress</button>
+  </div>
+
+  <!-- PAGES -->
+  <div id="pages">
+
+    <!-- ── TODAY ── -->
+    <div class="page active" id="page-today">
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Today's session</span>
+          <strong id="progress-pct">0%</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- Technique of the Day -->
+      <div class="section-label">Technique of the Week</div>
+      <div class="card" id="technique-card">
+        <div id="technique-name">The Pain Bridge</div>
+        <div id="technique-desc">Before you pitch anything, bridge from their stated problem to the emotional cost of not solving it. "So if this keeps happening for another 6 months, what does that actually cost you?" Make them feel the gap before you fill it.</div>
+        <div id="technique-source">📺 Study: Eli Wilde — tonality on pain discovery</div>
+      </div>
+
+      <!-- Session Checklist -->
+      <div class="section-label">Session Checklist</div>
+      <div class="card">
+        <div id="checklist">
+          <div class="check-item" data-key="watch" onclick="toggleCheck(this)">
+            <div class="check-box"></div>
+            <div>
+              <div class="check-text">Watch 1 Eli Wilde video — extract 1 technique only</div>
+              <div class="check-time">20 min</div>
+            </div>
+          </div>
+          <div class="check-item" data-key="voiceback" onclick="toggleCheck(this)">
+            <div class="check-box"></div>
+            <div>
+              <div class="check-text">Voice note — explain the technique back in your own words</div>
+              <div class="check-time">5 min</div>
+            </div>
+          </div>
+          <div class="check-item" data-key="roleplay" onclick="toggleCheck(this)">
+            <div class="check-box"></div>
+            <div>
+              <div class="check-text">Roleplay drill — practice this week's technique only</div>
+              <div class="check-time">25 min</div>
+            </div>
+          </div>
+          <div class="check-item" data-key="debrief" onclick="toggleCheck(this)">
+            <div class="check-box"></div>
+            <div>
+              <div class="check-text">Log today's debrief — 1 win, 1 fix, 1 technique to test</div>
+              <div class="check-time">10 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Voice Note Section -->
+      <div class="section-label">Teach-Back Voice Note</div>
+      <div class="card" id="voicenote-card">
+        <div id="voicenote-prompt">"Explain The Pain Bridge in your own words — how would you use it in your next call?"</div>
+        <div id="mic-btn" onclick="toggleRecording()">🎙️</div>
+        <div id="mic-status">Tap to record</div>
+        <div id="voice-entries"></div>
+      </div>
+
+      <!-- Struggling Button -->
+      <button class="btn btn-danger" onclick="openCircuit()">😤 Struggling today?</button>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ── ROLEPLAY ── -->
+    <div class="page" id="page-roleplay">
+
+      <div class="section-label">AI Prospect Roleplay</div>
+      <div id="roleplay-setup">
+        <select id="scenario-select" onchange="setScenario()">
+          <option value="price">Objection: "It's too expensive"</option>
+          <option value="think">Objection: "I need to think about it"</option>
+          <option value="trust">Objection: "I don't know if I trust this yet"</option>
+          <option value="timing">Objection: "Now's not the right time"</option>
+          <option value="cold">Cold opener — stranger hasn't engaged yet</option>
+          <option value="close">Push to close — prospect is warm but stalling</option>
+        </select>
+        <button class="btn btn-gold" onclick="startRoleplay()">▶ Start New Scenario</button>
+      </div>
+
+      <div id="chat-wrap">
+        <div id="chat-msgs">
+          <div id="api-notice">
+            🔑 <strong>API key not set yet.</strong><br>
+            Add your Anthropic API key to unlock live AI roleplay.<br>
+            <a href="#" onclick="showApiInput(); return false">Tap here to add your key</a>
+          </div>
+        </div>
+        <div id="chat-footer">
+          <textarea id="chat-input" rows="1" placeholder="Your response..." oninput="autoResize(this)" onkeydown="handleEnter(event)"></textarea>
+          <button id="send-btn" onclick="sendMessage()" disabled>➤</button>
+        </div>
+      </div>
+
+      <!-- API Key Input (hidden by default) -->
+      <div id="api-key-section" style="display:none;margin-top:14px">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px">Add API Key</div>
+          <input type="password" id="api-key-input" placeholder="sk-ant-..." style="width:100%;background:var(--surface2);border:0.5px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px">
+          <button class="btn btn-gold" style="margin-bottom:0" onclick="saveApiKey()">Save Key</button>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:8px;line-height:1.5">Your key is stored only on this device. Never shared. Get yours at console.anthropic.com</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ── DEBRIEF ── -->
+    <div class="page" id="page-debrief">
+
+      <div class="section-label">Post-Call Debrief</div>
+      <div class="card">
+        <div class="debrief-q">
+          <label>What did you do well today?</label>
+          <textarea id="dq-win" placeholder="Be specific — what worked?"></textarea>
+        </div>
+        <div class="debrief-q">
+          <label>What would you do differently?</label>
+          <textarea id="dq-fix" placeholder="One thing to change next call"></textarea>
+        </div>
+        <div class="debrief-q">
+          <label>Technique to test tomorrow</label>
+          <textarea id="dq-next" placeholder="One specific thing to consciously try"></textarea>
+        </div>
+        <div class="debrief-q">
+          <label>How sharp were you today?</label>
+          <div class="star-row" id="star-row">
+            <span class="star" data-v="1" onclick="setStar(1)">⭐</span>
+            <span class="star" data-v="2" onclick="setStar(2)">⭐</span>
+            <span class="star" data-v="3" onclick="setStar(3)">⭐</span>
+            <span class="star" data-v="4" onclick="setStar(4)">⭐</span>
+            <span class="star" data-v="5" onclick="setStar(5)">⭐</span>
+          </div>
+        </div>
+        <button class="btn btn-gold" style="margin-top:6px;margin-bottom:0" onclick="saveDebrief()">Save Debrief</button>
+      </div>
+
+      <div class="section-label" style="margin-top:8px">Past Debriefs</div>
+      <div id="debrief-history"></div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ── ROADMAP ── -->
+    <div class="page" id="page-roadmap">
+
+      <div class="section-label">Your 90-Day Plan</div>
+
+      <div class="phase-card" id="phase1">
+        <div class="phase-label">Days 1–14 · Foundation</div>
+        <div class="phase-title">Diagnose & Drill the Basics</div>
+        <div class="phase-body">Identify your top 3 weak points from real calls. Master rapport building, uncovering pain, and handling the 3 most common objections. One technique per week — nothing new until it's automatic. Use Eli Wilde for tonality study only.</div>
+      </div>
+
+      <div class="phase-card" id="phase2">
+        <div class="phase-label">Days 15–45 · Skill-Building</div>
+        <div class="phase-title">Add Closing & Tonality</div>
+        <div class="phase-body">Layer in closing techniques and vocal tonality. Every real call gets a 5-minute debrief. Teach one concept per week to someone — friend, colleague, or camera. Track every real-world rep in one sentence per day.</div>
+      </div>
+
+      <div class="phase-card" id="phase3">
+        <div class="phase-label">Days 46–90 · Mastery</div>
+        <div class="phase-title">Review, Refine, Own It</div>
+        <div class="phase-body">You are drilling live, daily. Focus shifts to reviewing your own calls and identifying one weakness per week to drill specifically. Roleplay sessions become advanced — handle complex multi-objection scenarios.</div>
+      </div>
+
+      <div class="section-label" style="margin-top:8px">Weekly Focus Areas</div>
+      <div class="card">
+        <div class="milestone">
+          <div class="m-dot done-dot"></div>
+          <div class="m-text"><strong class="gold">Week 1:</strong> Rapport — open every call with genuine curiosity. No pitch until minute 5.</div>
+        </div>
+        <div class="milestone">
+          <div class="m-dot done-dot"></div>
+          <div class="m-text"><strong class="gold">Week 2:</strong> Pain discovery — The Pain Bridge. Make them feel the cost of inaction.</div>
+        </div>
+        <div class="milestone">
+          <div class="m-dot"></div>
+          <div class="m-text"><strong class="gold">Week 3:</strong> Objection: price. Study Eli Wilde on reframing value, not lowering price.</div>
+        </div>
+        <div class="milestone">
+          <div class="m-dot"></div>
+          <div class="m-text"><strong class="gold">Week 4:</strong> Objection: "I need to think about it." Isolate the real objection underneath.</div>
+        </div>
+        <div class="milestone">
+          <div class="m-dot"></div>
+          <div class="m-text"><strong class="gold">Week 5:</strong> Tonality mastery — slow down, drop pitch on closes. Study Eli Wilde's pauses.</div>
+        </div>
+        <div class="milestone">
+          <div class="m-dot"></div>
+          <div class="m-text"><strong class="gold">Week 6:</strong> Assumptive close — language patterns that presuppose the yes.</div>
+        </div>
+      </div>
+
+      <div class="section-label">Weekly Check-In</div>
+      <div class="card">
+        <div class="card-sub" style="font-size:15px;font-style:italic;color:var(--gold-light);line-height:1.6">"Did I have at least one real conversation this week where I consciously used a sales technique — and what happened?"</div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- ── PROGRESS ── -->
+    <div class="page" id="page-week">
+
+      <div class="section-label">This Week</div>
+      <div class="week-grid" id="week-grid"></div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="stat-num" id="stat-streak">0</div>
+          <div class="stat-lbl">Streak</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num" id="stat-sessions">0</div>
+          <div class="stat-lbl">Sessions</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-num" id="stat-debriefs">0</div>
+          <div class="stat-lbl">Debriefs</div>
+        </div>
+      </div>
+
+      <div class="section-label">Session Log</div>
+      <div id="session-log"></div>
+
+      <div class="spacer"></div>
+    </div>
+
+  </div><!-- /pages -->
+</div><!-- /app -->
+
+<!-- CIRCUIT BREAKER OVERLAY -->
+<div id="circuit-overlay">
+  <div id="circuit-icon">⚡</div>
+  <div id="circuit-q">"What is the ONE sales skill that would make the biggest difference in a real conversation this week?"</div>
+  <div id="circuit-body">Stop everything. Don't open YouTube. Don't start a new course. Write down that ONE skill right now — then drill only that for the next 20 minutes. Your strength is reading people. Use it. Get on a call and pay attention to exactly what they're not saying.</div>
+  <button id="circuit-close" onclick="closeCircuit()">I'm back. Let's go.</button>
+</div>
+
+<script>
+// ── STATE ──
+const S = {
+  apiKey: localStorage.getItem('closer_api_key') || '',
+  chatHistory: [],
+  currentScenario: 'price',
+  starRating: 0,
+  recording: false,
+  mediaRecorder: null,
+  recognition: null,
+};
+
+const DB = {
+  get(k, def) { try { return JSON.parse(localStorage.getItem('closer_'+k)) ?? def } catch { return def } },
+  set(k, v) { localStorage.setItem('closer_'+k, JSON.stringify(v)) },
+};
+
+// ── SCENARIOS ──
+const SCENARIOS = {
+  price: {
+    label: "Price Objection",
+    prospect: "I appreciate the call, but honestly it's a bit more than I was expecting to spend right now.",
+    system: `You are a sales prospect in a roleplay. Your objection: the price feels too high. You're not totally opposed — you're just not convinced the value justifies it. Be realistic and slightly resistant. When the salesperson handles it genuinely well, soften slightly. Keep responses to 2-4 sentences. After every 3 prospect turns, add a [COACH] block with one sharp coaching observation for the salesperson — what they did well or one specific thing to improve. Format it exactly like: [COACH] Your observation here.`
+  },
+  think: {
+    label: "Need to Think",
+    prospect: "This all sounds good but I'm just not ready to make a decision today. I need a bit more time to think it over.",
+    system: `You are a sales prospect. Your objection: you want to "think about it." The real issue is you're not fully sold yet — there's something unresolved. Be politely evasive. When the salesperson digs deeper with genuine curiosity, reveal the real hesitation. Keep responses to 2-4 sentences. After every 3 prospect turns, add a [COACH] block with one sharp coaching observation. Format: [COACH] Your observation here.`
+  },
+  trust: {
+    label: "Trust Objection",
+    prospect: "I mean, there are a lot of people out there making promises. How do I know this is actually going to work for me specifically?",
+    system: `You are a skeptical sales prospect. You've been burned before by overpromising salespeople. You're guarded but not hostile. When the salesperson speaks with genuine credibility and specificity, your guard comes down slightly. Keep responses to 2-4 sentences. After every 3 turns, add a [COACH] block. Format: [COACH] Your observation here.`
+  },
+  timing: {
+    label: "Bad Timing",
+    prospect: "Look, the timing just isn't great right now. Maybe in a few months when things settle down.",
+    system: `You are a prospect who says timing is bad. The real reason is you're not sure this is a priority. When the salesperson connects your problem to a real cost of delay, you become more engaged. Keep responses to 2-4 sentences. After every 3 turns, add a [COACH] block. Format: [COACH] Your observation here.`
+  },
+  cold: {
+    label: "Cold Open",
+    prospect: "Yeah... who is this?",
+    system: `You are a complete stranger receiving an unexpected call. You're mildly irritated and about to hang up. The salesperson has about 15 seconds to earn your curiosity. If they open with a cliché pitch, shut them down. If they open with something genuinely intriguing or pattern-interrupt, your resistance drops. Keep responses short. After every 3 turns, add a [COACH] block. Format: [COACH] Your observation here.`
+  },
+  close: {
+    label: "Warm Close",
+    prospect: "Yeah I do think this could work for me... I'm just not sure about pulling the trigger today.",
+    system: `You are a warm prospect who likes the product but is stalling at the close. You need a gentle, confident push — not pressure, not begging. If the salesperson is needy or pushes too hard, you retreat. If they're calm, assumptive and frame inaction as the risk, you lean in. Keep responses to 2-4 sentences. After every 3 turns, add a [COACH] block. Format: [COACH] Your observation here.`
+  },
+};
+
+// ── TABS ──
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('page-'+t.dataset.page).classList.add('active');
+    if (t.dataset.page === 'week') renderProgress();
+    if (t.dataset.page === 'debrief') renderDebriefHistory();
+  });
+});
+
+// ── INIT ──
+function init() {
+  // Day number
+  const start = DB.get('start_date', null);
+  if (!start) DB.set('start_date', new Date().toDateString());
+  const s = new Date(DB.get('start_date', new Date().toDateString()));
+  const now = new Date();
+  const dayNum = Math.max(1, Math.floor((now - s) / 86400000) + 1);
+  document.getElementById('day-num').textContent = dayNum;
+
+  // Highlight active phase
+  if (dayNum <= 14) { document.getElementById('phase1').classList.add('active-phase'); }
+  else if (dayNum <= 45) { document.getElementById('phase2').classList.add('active-phase'); }
+  else { document.getElementById('phase3').classList.add('active-phase'); }
+
+  // Streak
+  calcStreak();
+
+  // Checklist state
+  const today = new Date().toDateString();
+  const checks = DB.get('checks_'+today, {});
+  document.querySelectorAll('.check-item').forEach(el => {
+    if (checks[el.dataset.key]) el.classList.add('done');
+  });
+  updateProgress();
+
+  // Technique rotation
+  rotateTechnique();
+
+  // Voice entries
+  renderVoiceEntries();
+
+  // API key state
+  if (S.apiKey) {
+    document.getElementById('api-notice').style.display = 'none';
+    document.getElementById('send-btn').disabled = false;
+  }
+
+  // Speech recognition setup
+  if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    S.recognition = new SR();
+    S.recognition.continuous = true;
+    S.recognition.interimResults = false;
+    S.recognition.lang = 'en-US';
+    S.recognition.onresult = (e) => {
+      const transcript = Array.from(e.results).map(r => r[0].transcript).join(' ');
+      saveVoiceEntry(transcript);
+    };
+    S.recognition.onend = () => {
+      S.recording = false;
+      document.getElementById('mic-btn').classList.remove('recording');
+      document.getElementById('mic-status').textContent = 'Tap to record';
+    };
+  }
+}
+
+// ── TECHNIQUES ROTATION ──
+const TECHNIQUES = [
+  { name: 'The Pain Bridge', desc: 'Before pitching, bridge from their stated problem to the emotional cost of not solving it. "So if this keeps happening for another 6 months, what does that actually cost you?" Make them feel the gap before you fill it.', source: '📺 Study: Eli Wilde — tonality on pain discovery' },
+  { name: 'Assumptive Language', desc: 'Replace "Would you like to..." with "When we get started, the first thing we\'ll do is..." Assume the yes in your language without pressure. Your energy sets their expectation.', source: '📺 Study: Eli Wilde — assumptive close framing' },
+  { name: 'The Takeaway', desc: 'When a prospect stalls, pull back slightly. "This might not be the right fit for everyone." Scarcity and qualification flip the dynamic — they start selling themselves to you.', source: '📺 Study: Eli Wilde — reversal patterns on Zoom calls' },
+  { name: 'Slow Down to Close', desc: 'Most closers speed up when nervous. Top closers slow down and drop their vocal pitch at the moment of the ask. Silence after the close is not awkward — it\'s power. Hold it.', source: '📺 Study: Eli Wilde — vocal tonality in close sequences' },
+  { name: 'Isolate the Real Objection', desc: '"I hear you — and just so I understand, is that the only thing standing between us moving forward today, or is there something else?" Surface the real blocker before handling anything.', source: '📺 Study: Eli Wilde — objection isolation framework' },
+  { name: 'The Future Pace', desc: 'Paint a vivid picture of their life after the problem is solved. Use their own words and goals. "You mentioned wanting X — imagine 90 days from now that\'s actually your reality." Make the outcome feel real before the decision.', source: '📺 Study: Eli Wilde — NLP future pacing on prospect calls' },
+];
+
+function rotateTechnique() {
+  const weekNum = Math.floor((new Date() - new Date(DB.get('start_date', new Date().toDateString()))) / (7 * 86400000));
+  const t = TECHNIQUES[weekNum % TECHNIQUES.length];
+  document.getElementById('technique-name').textContent = t.name;
+  document.getElementById('technique-desc').textContent = t.desc;
+  document.getElementById('technique-source').textContent = t.source;
+
+  // Update voicenote prompt
+  document.getElementById('voicenote-prompt').textContent = `"Explain '${t.name}' in your own words — how would you use it in your next call today?"`;
+}
+
+// ── CHECKLIST ──
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  const today = new Date().toDateString();
+  const checks = DB.get('checks_'+today, {});
+  checks[el.dataset.key] = el.classList.contains('done');
+  DB.set('checks_'+today, checks);
+  updateProgress();
+  if (Object.values(checks).filter(Boolean).length === 4) markSessionComplete();
+}
+
+function updateProgress() {
+  const today = new Date().toDateString();
+  const checks = DB.get('checks_'+today, {});
+  const done = Object.values(checks).filter(Boolean).length;
+  const pct = Math.round((done / 4) * 100);
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function markSessionComplete() {
+  const today = new Date().toDateString();
+  const sessions = DB.get('sessions', []);
+  if (!sessions.includes(today)) { sessions.push(today); DB.set('sessions', sessions); }
+  calcStreak();
+}
+
+// ── STREAK ──
+function calcStreak() {
+  const sessions = DB.get('sessions', []);
+  let streak = 0;
+  const d = new Date();
+  while (true) {
+    const ds = d.toDateString();
+    if (sessions.includes(ds)) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  document.getElementById('streak-count').textContent = streak;
+  document.getElementById('stat-streak').textContent = streak;
+}
+
+// ── VOICE NOTE ──
+function toggleRecording() {
+  if (!S.recognition) {
+    alert('Voice recording not supported on this browser. Try Safari on iOS or Chrome on Android.');
+    return;
+  }
+  if (S.recording) {
+    S.recognition.stop();
+    S.recording = false;
+    document.getElementById('mic-btn').classList.remove('recording');
+    document.getElementById('mic-status').textContent = 'Tap to record';
+  } else {
+    S.recognition.start();
+    S.recording = true;
+    document.getElementById('mic-btn').classList.add('recording');
+    document.getElementById('mic-status').textContent = 'Recording... tap to stop';
+  }
+}
+
+function saveVoiceEntry(text) {
+  if (!text.trim()) return;
+  const entries = DB.get('voice_entries', []);
+  entries.unshift({ date: new Date().toLocaleString(), text: text.trim() });
+  DB.set('voice_entries', entries.slice(0, 20));
+  renderVoiceEntries();
+}
+
+function renderVoiceEntries() {
+  const entries = DB.get('voice_entries', []);
+  const el = document.getElementById('voice-entries');
+  if (!entries.length) { el.innerHTML = ''; return; }
+  el.innerHTML = entries.slice(0, 3).map(e => `
+    <div class="voice-entry">
+      <div class="voice-entry-date">${e.date}</div>
+      <div class="voice-entry-text">${e.text}</div>
+    </div>
+  `).join('');
+}
+
+// ── CIRCUIT BREAKER ──
+function openCircuit() { document.getElementById('circuit-overlay').classList.add('open'); }
+function closeCircuit() { document.getElementById('circuit-overlay').classList.remove('open'); }
+
+// ── ROLEPLAY ──
+function setScenario() {
+  S.currentScenario = document.getElementById('scenario-select').value;
+}
+
+function startRoleplay() {
+  S.currentScenario = document.getElementById('scenario-select').value;
+  const sc = SCENARIOS[S.currentScenario];
+  S.chatHistory = [];
+  const msgs = document.getElementById('chat-msgs');
+
+  if (!S.apiKey) {
+    msgs.innerHTML = `<div id="api-notice">🔑 <strong>API key not set yet.</strong><br>Add your Anthropic API key to unlock live AI roleplay.<br><a href="#" onclick="showApiInput(); return false">Tap here to add your key</a></div>`;
+    return;
+  }
+
+  msgs.innerHTML = '';
+  addMsg('prospect', sc.label, sc.prospect);
+  S.chatHistory.push({ role: 'assistant', content: sc.prospect });
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('chat-input').focus();
+}
+
+function addMsg(type, label, text) {
+  const msgs = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  const labelMap = { prospect: '🎯 PROSPECT', you: '💬 YOU', coach: '🧠 COACH NOTE' };
+  div.innerHTML = `<div class="msg-label">${labelMap[type] || label}</div>${text}`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || !S.apiKey) return;
+  input.value = '';
+  autoResize(input);
+
+  addMsg('you', 'YOU', text);
+  S.chatHistory.push({ role: 'user', content: text });
+  document.getElementById('send-btn').disabled = true;
+
+  try {
+    const sc = SCENARIOS[S.currentScenario];
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': S.apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 400,
+        system: sc.system,
+        messages: S.chatHistory,
+      })
+    });
+    const data = await res.json();
+    if (data.error) { addMsg('coach', 'ERROR', '⚠️ ' + data.error.message); return; }
+    const reply = data.content[0].text;
+
+    // Split coach notes from prospect reply
+    const coachMatch = reply.match(/\[COACH\](.*)/s);
+    const prospectText = reply.replace(/\[COACH\].*/s, '').trim();
+    if (prospectText) { addMsg('prospect', 'PROSPECT', prospectText); S.chatHistory.push({ role: 'assistant', content: prospectText }); }
+    if (coachMatch) { addMsg('coach', 'COACH', coachMatch[1].trim()); }
+  } catch(e) {
+    addMsg('coach', 'ERROR', '⚠️ Could not connect. Check your API key and internet connection.');
+  } finally {
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+function handleEnter(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+function showApiInput() {
+  document.getElementById('api-key-section').style.display = 'block';
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant-')) { alert('That doesn\'t look like an Anthropic API key. It should start with sk-ant-'); return; }
+  S.apiKey = key;
+  localStorage.setItem('closer_api_key', key);
+  document.getElementById('api-key-section').style.display = 'none';
+  document.getElementById('api-notice').style.display = 'none';
+  document.getElementById('send-btn').disabled = false;
+  startRoleplay();
+}
+
+// ── DEBRIEF ──
+let starVal = 0;
+function setStar(v) {
+  starVal = v;
+  document.querySelectorAll('.star').forEach((s, i) => {
+    s.classList.toggle('lit', i < v);
+  });
+}
+
+function saveDebrief() {
+  const win = document.getElementById('dq-win').value.trim();
+  const fix = document.getElementById('dq-fix').value.trim();
+  const next = document.getElementById('dq-next').value.trim();
+  if (!win && !fix && !next) { alert('Add at least one reflection before saving.'); return; }
+  const debriefs = DB.get('debriefs', []);
+  debriefs.unshift({ date: new Date().toLocaleString(), win, fix, next, stars: starVal });
+  DB.set('debriefs', debriefs.slice(0, 60));
+  document.getElementById('dq-win').value = '';
+  document.getElementById('dq-fix').value = '';
+  document.getElementById('dq-next').value = '';
+  setStar(0);
+
+  // Auto-check debrief item
+  const debriefCheck = document.querySelector('[data-key="debrief"]');
+  if (debriefCheck && !debriefCheck.classList.contains('done')) toggleCheck(debriefCheck);
+
+  renderDebriefHistory();
+  const btn = document.querySelector('#page-debrief .btn-gold');
+  btn.textContent = '✓ Saved!';
+  setTimeout(() => btn.textContent = 'Save Debrief', 1500);
+}
+
+function renderDebriefHistory() {
+  const debriefs = DB.get('debriefs', []);
+  const el = document.getElementById('debrief-history');
+  if (!debriefs.length) { el.innerHTML = '<div class="card"><div class="card-sub">No debriefs yet. Complete your first session.</div></div>'; return; }
+  el.innerHTML = debriefs.slice(0, 7).map(d => `
+    <div class="debrief-entry">
+      <div class="debrief-entry-date">${d.date} ${'⭐'.repeat(d.stars || 0)}</div>
+      ${d.win ? `<div class="debrief-entry-row"><strong>Win:</strong> ${d.win}</div>` : ''}
+      ${d.fix ? `<div class="debrief-entry-row"><strong>Fix:</strong> ${d.fix}</div>` : ''}
+      ${d.next ? `<div class="debrief-entry-row"><strong>Tomorrow:</strong> ${d.next}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ── PROGRESS PAGE ──
+function renderProgress() {
+  const sessions = DB.get('sessions', []);
+  const debriefs = DB.get('debriefs', []);
+  document.getElementById('stat-sessions').textContent = sessions.length;
+  document.getElementById('stat-debriefs').textContent = debriefs.length;
+
+  // Week grid
+  const grid = document.getElementById('week-grid');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today = new Date();
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay());
+  grid.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    const ds = d.toDateString();
+    const isToday = ds === today.toDateString();
+    const hasSession = sessions.includes(ds);
+    const div = document.createElement('div');
+    div.className = 'week-day' + (hasSession ? ' has-session' : '') + (isToday ? ' today-day' : '');
+    div.innerHTML = `<span class="wd-label">${days[i]}</span>${hasSession ? '<span class="wd-dot"></span>' : ''}`;
+    grid.appendChild(div);
+  }
+
+  // Session log
+  const log = document.getElementById('session-log');
+  if (!sessions.length) { log.innerHTML = '<div class="card"><div class="card-sub">No completed sessions yet.</div></div>'; return; }
+  log.innerHTML = sessions.slice(-10).reverse().map(ds => `
+    <div class="card" style="padding:12px 16px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px">${ds}</span>
+        <span style="color:var(--gold);font-size:13px">✓ Complete</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+init();
+</script>
+</body>
+</html>
